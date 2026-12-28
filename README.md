@@ -1,4 +1,4 @@
-# java-sample-bundle
+# Java Sample Bundle: a Windows installer for a Java desktop app
 
 A minimal Maven project that turns a Java desktop application into a native Windows installer (`.exe`)
 using the JavaFX packager bundled with JDK 8.
