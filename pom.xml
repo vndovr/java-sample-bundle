@@ -8,6 +8,7 @@
   <name>Sample executable</name>
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <!-- The build needs a JDK 8 that includes JavaFX: later JDKs do not ship ant-javafx.jar -->
     <java.version>1.8</java.version>
     <javafx.version>2.1</javafx.version>
   </properties>
@@ -31,28 +32,32 @@
             <phase>package</phase>
             <configuration>
               <target>
+                <!-- JavaFX packager tasks, loaded from the JDK's own ant-javafx.jar (see dependencies below) -->
                 <taskdef name="jfxdeploy" classname="com.sun.javafx.tools.ant.DeployFXTask" classpathref="maven.plugin.classpath" />
                 <taskdef name="jfxsignjar" classname="com.sun.javafx.tools.ant.FXSignJarTask" classpathref="maven.plugin.classpath" />
                 <taskdef name="jfxjar" classname="com.sun.javafx.tools.ant.FXJar" classpathref="maven.plugin.classpath" />
+                <!-- rebuild the jar with a manifest that names the main class -->
                 <jfxjar destfile="${project.build.directory}/${project.build.finalName}">
                   <fileset dir="${project.build.directory}/classes" />
                   <application name="${project.name}" mainClass="by.vndovr.Hello" />
                 </jfxjar>
-                <!-- specify type of generated bundle -->
-                <jfxdeploy 
-                           width="800" 
-                           height="600" 
-                           nativeBundles="exe" 
-                           outdir="${project.build.directory}/distribution" 
-                           outfile="${build.finalName}"
+                <!-- nativeBundles sets the type of generated bundle; "exe" requires Inno Setup 5+ on the PATH -->
+                <jfxdeploy
+                           width="800"
+                           height="600"
+                           nativeBundles="exe"
+                           outdir="${project.build.directory}/distribution"
+                           outfile="${project.build.finalName}"
                            verbose="true">
                   <info title="${project.name}" />
                   <application name="${project.name}" mainClass="by.vndovr.Hello" />
                   <resources>
                     <fileset dir="${project.build.directory}" includes="${project.build.finalName}.jar" />
+                    <!-- everything in ext/ is shipped next to the application jar -->
                     <fileset dir="${project.basedir}/ext" includes="**/*" />
                   </resources>
                   <platform javafx="8.0" j2se="1.8+">
+                    <!-- JVM options and system properties for the installed application -->
                     <jvmarg value="-Xmx1g" />
                     <property name="sample.system.property" value="value" />
                   </platform>
@@ -69,6 +74,7 @@
             <groupId>com.oracle</groupId>
             <artifactId>ant-javafx</artifactId>
             <version>${javafx.version}</version>
+            <!-- java.home is the jre/ folder inside JDK 8, so this resolves to <JDK>/lib/ant-javafx.jar -->
             <systemPath>${java.home}/../lib/ant-javafx.jar</systemPath>
             <scope>system</scope>
           </dependency>
